@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最新数据展示</title>
+    <style>
+        /* 简单样式，适配微信内置浏览器 */
+        body { 
+            padding: 15px; 
+            font-family: "Microsoft Yahei", sans-serif; 
+            max-width: 600px; 
+            margin: 0 auto;
+        }
+        .title { 
+            color: #333; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 10px; 
+            margin-bottom: 20px;
+        }
+        .result-card { 
+            background: #f9f9f9; 
+            padding: 15px; 
+            border-radius: 6px; 
+            margin-bottom: 15px;
+        }
+        .result-item { 
+            margin-bottom: 10px; 
+            line-height: 1.6;
+        }
+        .label { 
+            color: #666; 
+            display: inline-block; 
+            width: 80px;
+        }
+    </style>
+</head>
+<body>
+    <h2 class="title">最新数据查询结果</h2>
+    <!-- 数据展示容器 -->
+    <div class="result-card" id="data-container">
+        <div class="loading">加载中，请稍候...</div>
+    </div>
+
+    <script>
+        // 替换为你的 Render API 地址
+        const API_URL = "https://flask-mongodb-api.onrender.com/get_latest";
+
+        // 调用 API 并渲染数据
+        fetch(API_URL)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById("data-container");
+                container.innerHTML = ""; // 清空加载提示
+
+                if (data.status === "success") {
+                    // 渲染成功数据
+                    container.innerHTML = `
+                        <div class="result-item">
+                            <span class="label">结果：</span>
+                            <span>${data.result}</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="label">时间：</span>
+                            <span>${data.time}</span>
+                        </div>
+                    `;
+                } else {
+                    // 渲染错误信息
+                    container.innerHTML = `
+                        <div class="result-item" style="color: red;">
+                            错误：${data.message}
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                // 捕获网络或API错误
+                document.getElementById("data-container").innerHTML = `
+                    <div class="result-item" style="color: red;">
+                        数据加载失败：${error}
+                    </div>
+                `;
+            });
+    </script>
+</body>
+</html>
